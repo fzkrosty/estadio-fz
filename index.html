@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Estádio</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jscolor/2.5.2/jscolor.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            color: #ecf0f1;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+        
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #3498db;
+        }
+        
+        .panel {
+            background: rgba(30, 40, 50, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .config-section {
+            margin-bottom: 25px;
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .color-input {
+            width: 100%;
+            height: 40px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 8px;
+            background: #2c3e50;
+            color: #ecf0f1;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #34495e;
+            background: #2c3e50;
+            color: #ecf0f1;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #34495e;
+            background: #2c3e50;
+            color: #ecf0f1;
+        }
+        
+        .range-value {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        .field-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 66.67%; /* Proporção 3:2 (560/840 = 0.6667) */
+            background: #3d960e; /* Cor padrão do campo */
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        #fieldPanel {
+            display: flex;
+            align-items: center;
+        }
+        
+        #soccer-field {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            background: rgba(30, 40, 50, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            grid-column: 1 / -1;
+        }
+        
+        .instructions h2 {
+            color: #e74c3c;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .logo-preview {
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .logo-preview img {
+            max-width: 100%;
+            max-height: 150px;
+            border: 2px dashed #3498db;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .field-container {
+                padding-bottom: 66.67%; /* Manter a proporção em mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Editor de Estádio</h1>
+            <p>Crie seu próprio estádio para o FZ: Soccer eSports</p>
+        </header>
+        
+        <div class="panel">
+            <div class="config-section">
+                <h2>Campo</h2>
+                
+                <div class="form-group">
+                    <label for="fieldColor">Cor</label>
+                    <input class="color-input" id="fieldColor" data-jscolor="{value:'3d960e'}" value="3d960e">
+                </div>
+                
+                <div class="form-group">
+                    <label for="grassPatternOpacity">Corte do Gramado (0.0 - 1.0)</label>
+                    <input type="range" id="grassPatternOpacity" min="0" max="10" value="1">
+                    <div class="range-value">
+                        <span>0.0</span>
+                        <span id="grassOpacityValue">0.1</span>
+                        <span>1.0</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="innerLineColor">Linhas Internas</label>
+                    <input class="color-input" id="innerLineColor" data-jscolor="{value:'ffffff'}" value="ffffff">
+                </div>
+                
+                <div class="form-group">
+                    <label for="outerLineColor">Linhas Externas</label>
+                    <input class="color-input" id="outerLineColor" data-jscolor="{value:'ffffff'}" value="ffffff">
+                </div>
+                
+                <div class="form-group">
+                    <label for="lineThickness">Espessura das Linhas (px)</label>
+                    <input type="number" id="lineThickness" min="1" max="20" value="5">
+                </div>
+            </div>
+            
+            <div class="config-section">
+                <h2>Áreas</h2>
+                
+                <div class="form-group">
+                    <label for="cornerRadius">Arredondar bordas das áreas (%)</label>
+                    <input type="range" id="cornerRadius" min="0" max="100" value="0">
+                    <div class="range-value">
+                        <span>0%</span>
+                        <span id="cornerRadiusValue">0%</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="homeAreaColor">Área (mandante)</label>
+                    <input class="color-input" id="homeAreaColor" data-jscolor="{value:'ffffff'}" value="ffffff">
+                </div>
+                
+                <div class="form-group">
+                    <label for="awayAreaColor">Área (visitante)</label>
+                    <input class="color-input" id="awayAreaColor" data-jscolor="{value:'ffffff'}" value="ffffff">
+                </div>
+            </div>
+            
+            <div class="config-section">
+                <h2>Logo</h2>
+                
+                <div class="form-group">
+                    <label for="centerLogo">URL do círculo Central</label>
+                    <input type="text" id="centerLogo" placeholder="https://...">
+                </div>
+                
+                <div class="logo-preview">
+                    <img id="logoPreview" src="" alt="Prévia do logo" style="display: none;">
+                </div>
+            </div>
+            
+            <button id="exportBtn">Exportar (.fz)</button>
+        </div>
+        
+        <div class="panel" id="fieldPanel">
+            <div class="field-container" id="fieldContainer">
+                <canvas id="soccer-field"></canvas>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2>Explicação dos Parâmetros</h2>
+            <ul>
+                <li><strong>fieldColor</strong>: Cor de fundo do gramado (em hexadecimal)</li>
+                <li><strong>grassPatternOpacity</strong>: Opacidade do padrão do gramado (0.0 a 1.0), onde 0 é transparente e 1 é totalmente opaco</li>
+                <li><strong>innerLineColor</strong>: Cor das Linhas Internas do campo (em hexadecimal)</li>
+                <li><strong>outerLineColor</strong>: Cor das Linhas Externas do campo (em hexadecimal)</li>
+                <li><strong>lineThickness</strong>: Espessura das linhas do campo em pixels</li>
+                <li><strong>cornerRadius</strong>: Arredondamento dos cantos das áreas (em porcentagem)</li>
+                <li><strong>homeAreaColor</strong>: Cor de preenchimento da área do time da casa</li>
+                <li><strong>awayAreaColor</strong>: Cor de preenchimento da área do time visitante</li>
+                <li><strong>centerLogo</strong>: URL de uma imagem para ser usada como logo central (use serviços como postimages.org)</li>
+            </ul>
+            <p>Para salvar sua configuração, use o botão "Exportar" e salve o arquivo com extensão <strong>.fz</strong> ou <strong>.futzin</strong>.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('soccer-field');
+            const ctx = canvas.getContext('2d');
+            const fieldPanel = document.getElementById('fieldPanel');
+            const fieldContainer = document.getElementById('fieldContainer');
+            
+            // Elementos de configuração
+            const fieldColor = document.getElementById('fieldColor');
+            const grassPatternOpacity = document.getElementById('grassPatternOpacity');
+            const grassOpacityValue = document.getElementById('grassOpacityValue');
+            const innerLineColor = document.getElementById('innerLineColor');
+            const outerLineColor = document.getElementById('outerLineColor');
+            const lineThickness = document.getElementById('lineThickness');
+            const cornerRadius = document.getElementById('cornerRadius');
+            const cornerRadiusValue = document.getElementById('cornerRadiusValue');
+            const homeAreaColor = document.getElementById('homeAreaColor');
+            const awayAreaColor = document.getElementById('awayAreaColor');
+            const centerLogo = document.getElementById('centerLogo');
+            const logoPreview = document.getElementById('logoPreview');
+            const exportBtn = document.getElementById('exportBtn');
+            
+            // Proporção do campo (960:560 = 12:7)
+            const FIELD_ASPECT_RATIO = 960 / 560;
+            
+            // Variável para controlar se o logo foi carregado
+            let logoLoaded = false;
+            
+            // Função para atualização em tempo real
+            function setupRealTimeUpdates() {
+                // Atualizar valores exibidos e redesenhar em tempo real
+                grassPatternOpacity.addEventListener('input', function() {
+                    grassOpacityValue.textContent = (this.value / 10).toFixed(1);
+                    requestAnimationFrame(drawField);
+                });
+                
+                cornerRadius.addEventListener('input', function() {
+                    cornerRadiusValue.textContent = this.value + '%';
+                    requestAnimationFrame(drawField);
+                });
+                
+                // Atualizar a cor de fundo do container quando a cor do campo mudar
+                fieldColor.addEventListener('input', function() {
+                    fieldContainer.style.backgroundColor =  this.value;
+                    requestAnimationFrame(drawField);
+                });
+                
+                // Eventos para todos os inputs de configuração
+                const configInputs = [
+                    fieldColor, innerLineColor, outerLineColor, lineThickness,
+                    homeAreaColor, awayAreaColor
+                ];
+                
+                configInputs.forEach(input => {
+                    // Para inputs de cor (jscolor) - usando o novo método
+                    if (input.classList.contains('color-input')) {
+                        // Aguardar inicialização do jscolor
+                        setTimeout(() => {
+                            if (input.jscolor) {
+                                input.jscolor.onFineChange = function() {
+                                    requestAnimationFrame(drawField);
+                                };
+                            }
+                        }, 100);
+                    }
+                    
+                    // Para outros inputs
+                    input.addEventListener('input', function() {
+                        requestAnimationFrame(drawField);
+                    });
+                    
+                    input.addEventListener('change', function() {
+                        requestAnimationFrame(drawField);
+                    });
+                    
+                    // Para inputs numéricos, também escutar keyup
+                    if (input.type === 'number') {
+                        input.addEventListener('keyup', function() {
+                            requestAnimationFrame(drawField);
+                        });
+                    }
+                });
+                
+                // Configuração especial para o logo
+                centerLogo.addEventListener('input', function() {
+                    if (this.value.trim()) {
+                        logoPreview.onload = function() {
+                            logoLoaded = true;
+                            requestAnimationFrame(drawField);
+                        };
+                        logoPreview.onerror = function() {
+                            logoLoaded = false;
+                            requestAnimationFrame(drawField);
+                        };
+                        logoPreview.src = this.value;
+                        logoPreview.style.display = 'block';
+                    } else {
+                        logoLoaded = false;
+                        logoPreview.style.display = 'none';
+                        requestAnimationFrame(drawField);
+                    }
+                });
+                
+                // Redimensionar o canvas quando a janela for redimensionada
+                window.addEventListener('resize', function() {
+                    requestAnimationFrame(() => {
+                        resizeCanvas();
+                        drawField();
+                    });
+                });
+            }
+            
+            // Inicializar o tamanho do canvas
+            function resizeCanvas() {
+                const container = canvas.parentElement;
+                const containerWidth = container.clientWidth;
+                const containerHeight = container.clientHeight;
+                
+                // Calcular dimensões mantendo a proporção do campo
+                let canvasWidth, canvasHeight;
+                
+                if (containerWidth / containerHeight > FIELD_ASPECT_RATIO) {
+                    // Container é mais largo que a proporção do campo
+                    canvasHeight = containerHeight;
+                    canvasWidth = canvasHeight * FIELD_ASPECT_RATIO;
+                } else {
+                    // Container é mais alto que a proporção do campo
+                    canvasWidth = containerWidth;
+                    canvasHeight = canvasWidth / FIELD_ASPECT_RATIO;
+                }
+                
+                if (canvas.width !== canvasWidth || canvas.height !== canvasHeight) {
+                    canvas.width = canvasWidth;
+                    canvas.height = canvasHeight;
+                }
+            }
+            
+            // Função para desenhar retângulo com cantos arredondados personalizados
+            function drawCustomRectCanvas(ctx, x, y, width, height, radiusPercent, corners) {
+                const radius = (Math.min(width, height) * radiusPercent) / 100;
+                
+                ctx.beginPath();
+                
+                // Canto superior esquerdo
+                if (corners.topLeft) {
+                    ctx.moveTo(x + radius, y);
+                } else {
+                    ctx.moveTo(x, y);
+                }
+                
+                // Canto superior direito
+                if (corners.topRight) {
+                    ctx.lineTo(x + width - radius, y);
+                    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+                } else {
+                    ctx.lineTo(x + width, y);
+                }
+                
+                // Canto inferior direito
+                if (corners.bottomRight) {
+                    ctx.lineTo(x + width, y + height - radius);
+                    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                } else {
+                    ctx.lineTo(x + width, y + height);
+                }
+                
+                // Canto inferior esquerdo
+                if (corners.bottomLeft) {
+                    ctx.lineTo(x + radius, y + height);
+                    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+                } else {
+                    ctx.lineTo(x, y + height);
+                }
+                
+                // Voltar ao canto superior esquerdo
+                if (corners.topLeft) {
+                    ctx.lineTo(x, y + radius);
+                    ctx.quadraticCurveTo(x, y, x + radius, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+                
+                ctx.closePath();
+                ctx.stroke();
+            }
+            
+            // Desenhar o campo de futebol (otimizado para tempo real)
+            function drawField() {
+                resizeCanvas();
+                const width = canvas.width;
+                const height = canvas.height;
+                
+                // Limpar o canvas
+                ctx.clearRect(0, 0, width, height);
+                
+                // Desenhar o gramado
+                const fieldColorValue = fieldColor.value || fieldColor.getAttribute('value') || '3d960e';
+                fieldPanel.style.backgroundColor = fieldColorValue;
+                ctx.fillStyle =  fieldColorValue;
+                ctx.fillRect(0, 0, width, height);
+                
+                // Adicionar padrão de gramado (listras)
+                const opacity = grassPatternOpacity.value / 10;
+                if (opacity > 0) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(0, 0, width, height);
+                    ctx.clip();
+                    
+                    for (let x = 0; x < width; x += (width / 16) * 2) {
+                        ctx.fillStyle = `rgba(0, 0, 0, ${opacity})`;
+                        ctx.fillRect(x, 0, (width / 16), height);
+                    }
+                    
+                    ctx.restore();
+                }
+                
+                // Configurações de linha
+                const thickness = parseInt(lineThickness.value) || 5;
+                const radius = parseInt(cornerRadius.value) || 0;
+                ctx.lineWidth = thickness;
+                
+                // Desenhar linha central e círculo central
+                const centerX = width / 2;
+                const centerY = height / 2;
+                const circleRadius = height / 7;
+                
+                const innerLineColorValue = innerLineColor.value || innerLineColor.getAttribute('value') || 'ffffff';
+                ctx.strokeStyle =  innerLineColorValue;
+                
+                // Parte superior da linha central
+                ctx.beginPath();
+                ctx.moveTo(centerX, 0);
+                ctx.lineTo(centerX, centerY - circleRadius);
+                ctx.stroke();
+                
+                // Parte inferior da linha central
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY + circleRadius);
+                ctx.lineTo(centerX, height);
+                ctx.stroke();
+                
+                // Círculo central
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, circleRadius, 0, 2 * Math.PI);
+                ctx.stroke();
+                
+                // Desenhar áreas
+                const goalAreaWidth = width / 8;
+                const goalAreaHeight = height / 2;
+                const goalAreaY = centerY - goalAreaHeight / 2;
+                
+                // Área HOME (cantos superior direito e inferior direito arredondados)
+                const homeAreaColorValue = homeAreaColor.value || homeAreaColor.getAttribute('value') || 'ffffff';
+                ctx.strokeStyle =  homeAreaColorValue;
+                drawCustomRectCanvas(ctx,
+                    0, goalAreaY,
+                    goalAreaWidth, goalAreaHeight,
+                    radius,
+                    { topLeft: false, topRight: true, bottomLeft: false, bottomRight: true }
+                );
+                
+                // Área AWAY (cantos superior esquerdo e inferior esquerdo arredondados)
+                const awayAreaColorValue = awayAreaColor.value || awayAreaColor.getAttribute('value') || 'ffffff';
+                ctx.strokeStyle =  awayAreaColorValue;
+                drawCustomRectCanvas(ctx,
+                    width - goalAreaWidth, goalAreaY,
+                    goalAreaWidth, goalAreaHeight,
+                    radius,
+                    { topLeft: true, topRight: false, bottomLeft: true, bottomRight: false }
+                );
+                
+                // Linha externa
+                const outerLineColorValue = outerLineColor.value || outerLineColor.getAttribute('value') || 'ffffff';
+                ctx.strokeStyle =  outerLineColorValue;
+                ctx.beginPath();
+                ctx.rect(0, 0, width, height);
+                ctx.stroke();
+                
+                // Desenhar logo central se fornecido
+                if (centerLogo.value && logoLoaded && logoPreview.complete && logoPreview.naturalHeight !== 0) {
+                    const logoSize = circleRadius * 0.8;
+                    try {
+                        ctx.drawImage(
+                            logoPreview, 
+                            centerX - logoSize / 2,
+                            centerY - logoSize / 2,
+                            logoSize,
+                            logoSize
+                        );
+                    } catch (e) {
+                        console.warn('Erro ao desenhar logo:', e);
+                    }
+                }
+            }
+            
+            // Exportar configuração
+            exportBtn.addEventListener('click', function() {
+                const config = {
+                    field: {
+                        fieldColor: fieldColor.value || fieldColor.getAttribute('value'),
+                        grassPatternOpacity: parseFloat(grassPatternOpacity.value / 10),
+                        innerLineColor: innerLineColor.value || innerLineColor.getAttribute('value'),
+                        outerLineColor: outerLineColor.value || outerLineColor.getAttribute('value'),
+                        lineThickness: parseInt(lineThickness.value),
+                        areas: {
+                            cornerRadius: parseInt(cornerRadius.value),
+                            homeAreaColor: homeAreaColor.value || homeAreaColor.getAttribute('value'),
+                            awayAreaColor: awayAreaColor.value || awayAreaColor.getAttribute('value'),
+                        }
+                    },
+                    logos: {
+                        centerLogo: centerLogo.value || null
+                    }
+                };
+                
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(config, null, 2));
+                const downloadAnchorNode = document.createElement('a');
+                downloadAnchorNode.setAttribute("href", dataStr);
+                downloadAnchorNode.setAttribute("download", "field_config.fz");
+                document.body.appendChild(downloadAnchorNode);
+                downloadAnchorNode.click();
+                downloadAnchorNode.remove();
+            });
+            
+            // Inicializar tudo
+            resizeCanvas();
+            setupRealTimeUpdates();
+            
+            // Atualizar a cor de fundo do container com a cor inicial do campo
+            fieldContainer.style.backgroundColor =  (fieldColor.value || fieldColor.getAttribute('value') || '3d960e');
+            
+            // Aguardar um pouco para garantir que o jscolor foi inicializado
+            setTimeout(() => {
+                drawField();
+            }, 200);
+        });
+    </script>
+</body>
+</html>
